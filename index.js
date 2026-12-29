@@ -3,6 +3,7 @@ const app = express();
 require("dotenv").config();
 const connectDB = require("./config/db");
 const authRoute = require("./routes/authRoutes");
+const userRoute = require("./routes/userRoute");
 const PORT = process.env.PORT;
 
 app.use(express.json());
@@ -13,6 +14,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoute);
+app.use("/api/user", userRoute);
 
 app.listen(PORT, () => {
   console.log(`Server is running at ${PORT}`);
