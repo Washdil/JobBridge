@@ -114,4 +114,34 @@ const updateJob = async (req, res, next) => {
     next(error);
   }
 };
-module.exports = { createJob, getAllJobs, getJob, updateJob };
+
+const deleteJob = async (req, res, next) => {
+  try {
+    const jobId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(jobId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid job Id",
+      });
+    }
+
+    const deletedJob = await Job.findOneAndDelete({
+      _id: jobId,
+      postedBy: req.user.id,
+    });
+
+    if (!deletedJob) {
+      return res
+        .status(404)
+        .json({ success: false, message: "No such job exist" });
+    }
+
+    res
+      .status(200)
+      .json({ success: true, message: "Job deleted Successfully" });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { createJob, getAllJobs, getJob, updateJob, deleteJob };
