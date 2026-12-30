@@ -13,7 +13,7 @@ const jobSchema = new mongoose.Schema({
   },
   company: {
     type: String,
-    requierd: true,
+    required: true,
   },
   location: {
     type: String,
