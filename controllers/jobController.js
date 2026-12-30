@@ -67,4 +67,51 @@ const getJob = async (req, res, next) => {
   }
 };
 
-module.exports = { createJob, getAllJobs, getJob };
+const updateJob = async (req, res, next) => {
+  try {
+    const jobId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(jobId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid job Id",
+      });
+    }
+    const { title, description, company, location, type, salary } = req.body;
+
+    const updateData = {};
+
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (company !== undefined) updateData.company = company;
+    if (location !== undefined) updateData.location = location;
+    if (type !== undefined) updateData.type = type;
+    if (salary !== undefined) updateData.salary = salary;
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide fields to update",
+      });
+    }
+
+    const job = await Job.findOneAndUpdate(
+      {
+        _id: jobId,
+        postedBy: req.user.id,
+      },
+      updateData,
+      { new: true, runValidators: true },
+    );
+
+    if (!job) {
+      return res.status(404).json({ success: false, message: "No Job found" });
+    }
+
+    res
+      .status(200)
+      .json({ success: true, message: "Job updated successfully", job });
+  } catch (error) {
+    next(error);
+  }
+};
+module.exports = { createJob, getAllJobs, getJob, updateJob };
