@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 
-const protected = (err, req, res, next) => {
+const protected = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -12,13 +12,13 @@ const protected = (err, req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     if (!decoded.id) {
-      return res.status(401).json({ message: "invalid token" });
+      return res.status(401).json({ message: "Invalid token" });
     }
 
     req.user = decoded;
     next();
   } catch (error) {
-    return res.status(401).json({ message: "invalid or expired token" });
+    return res.status(401).json({ message: "Invalid or expired token" });
   }
 };
 
