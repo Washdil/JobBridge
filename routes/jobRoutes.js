@@ -13,7 +13,7 @@ const router = express.Router();
 router.post("/", protected, createJob);
 router.get("/", getAllJobs);
 router.get("/:id", getJob);
-router.post("/:id", updateJob);
-router.patch("/:id", deleteJob);
+router.patch("/:id", protected, updateJob);
+router.delete("/:id", protected, deleteJob);
 
 module.exports = router;
