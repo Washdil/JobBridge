@@ -29,10 +29,38 @@ const createJob = async (req, res, next) => {
 
 const getAllJobs = async (req, res, next) => {
   try {
-    const jobs = await Job.find({ isActive: true });
+    const { search, type, location, page = 1, limit = 10 } = req.query;
 
-    res.status(200).json({
-      success: true,
+    const filter = { isActive: true };
+
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+        { company: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    if (type) {
+      filter.type = type;
+    }
+
+    if (location) {
+      filter.location = { $regex: location, $options: "i" };
+    }
+
+    const skip = (Number(page) - 1) * Number(limit);
+    const total = await Job.countDocuments(filter);
+    const jobs = await Job.find(filter)
+      .populate("postedBy", "name email")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(Number(limit));
+
+    res.json({
+      total,
+      page: Number(page),
+      pages: Math.ceil(total / Number(limit)),
       count: jobs.length,
       jobs,
     });
